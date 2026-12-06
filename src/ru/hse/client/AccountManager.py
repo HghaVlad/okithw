@@ -202,7 +202,7 @@ class AccountManager:
         if self.server_auth_data is None:
             raise RuntimeError("Authorization source is not initialized")
         session = account.get_active_session()
-        if not session:
+        if session is None:
             return OperationResponse(code=OperationResponse.NOT_LOGGED)
         response = self.server_auth_data.logout(account.get_login(), session)
         match response.code:
