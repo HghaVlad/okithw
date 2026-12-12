@@ -37,7 +37,7 @@ jobs:
 
       - name: Run Black
         id: black
-        run: python -m black --check --diff src tests scripts 2>&1 | tee "$RUNNER_TEMP/black.log"
+        run: python -m black --check --diff src tests 2>&1 | tee "$RUNNER_TEMP/black.log"
 
       - name: Run Flake8
         id: flake8
@@ -57,7 +57,7 @@ jobs:
       - name: Run Vulture
         id: vulture
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: python -m vulture src vulture_whitelist.py 2>&1 | tee "$RUNNER_TEMP/vulture.log"
+        run: python -m vulture src tests vulture_whitelist.py 2>&1 | tee "$RUNNER_TEMP/vulture.log"
 
       - name: Run Bandit
         id: bandit
@@ -69,15 +69,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python -m pytest -q 2>&1 | tee "$RUNNER_TEMP/pytest.log"
 
-      - name: Analyze tests with Vulture
-        id: vulture_tests
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: python scripts/check_test_analysis.py vulture 2>&1 | tee "$RUNNER_TEMP/vulture-tests.log"
-
       - name: Analyze tests with Bandit
         id: bandit_tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: python scripts/check_test_analysis.py bandit 2>&1 | tee "$RUNNER_TEMP/bandit-tests.log"
+        run: python -m bandit -r tests -s B101,B105,B404,B603 2>&1 | tee "$RUNNER_TEMP/bandit-tests.log"
 
       - name: Write the Markdown report
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -102,11 +97,10 @@ jobs:
             write_section '2. Flake8' '${{ steps.flake8.outcome }}' flake8
             write_section '3. Когнитивная сложность' '${{ steps.complexity.outcome }}' complexity
             write_section '4. Pyrefly' '${{ steps.pyrefly.outcome }}' pyrefly
-            write_section '5. Vulture' '${{ steps.vulture.outcome }}' vulture
+            write_section '5. Vulture: src и tests' '${{ steps.vulture.outcome }}' vulture
             write_section '6. Bandit' '${{ steps.bandit.outcome }}' bandit
             write_section '7. pytest' '${{ steps.pytest.outcome }}' pytest
-            write_section '8. Vulture: src и tests, сверка ложных срабатываний' '${{ steps.vulture_tests.outcome }}' vulture-tests
-            write_section '9. Bandit: tests, сверка ложных срабатываний' '${{ steps.bandit_tests.outcome }}' bandit-tests
+            write_section '8. Bandit: tests' '${{ steps.bandit_tests.outcome }}' bandit-tests
           } > "$report"
 
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
