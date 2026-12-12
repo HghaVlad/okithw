@@ -37,7 +37,7 @@ jobs:
 
       - name: Run Black
         id: black
-        run: python -m black --check --diff src tests 2>&1 | tee "$RUNNER_TEMP/black.log"
+        run: python -m black --check --diff src tests scripts 2>&1 | tee "$RUNNER_TEMP/black.log"
 
       - name: Run Flake8
         id: flake8
@@ -69,6 +69,16 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python -m pytest -q 2>&1 | tee "$RUNNER_TEMP/pytest.log"
 
+      - name: Analyze tests with Vulture
+        id: vulture_tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python scripts/check_test_analysis.py vulture 2>&1 | tee "$RUNNER_TEMP/vulture-tests.log"
+
+      - name: Analyze tests with Bandit
+        id: bandit_tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python scripts/check_test_analysis.py bandit 2>&1 | tee "$RUNNER_TEMP/bandit-tests.log"
+
       - name: Write the Markdown report
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
@@ -95,6 +105,8 @@ jobs:
             write_section '5. Vulture' '${{ steps.vulture.outcome }}' vulture
             write_section '6. Bandit' '${{ steps.bandit.outcome }}' bandit
             write_section '7. pytest' '${{ steps.pytest.outcome }}' pytest
+            write_section '8. Vulture: src и tests, сверка ложных срабатываний' '${{ steps.vulture_tests.outcome }}' vulture-tests
+            write_section '9. Bandit: tests, сверка ложных срабатываний' '${{ steps.bandit_tests.outcome }}' bandit-tests
           } > "$report"
 
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
