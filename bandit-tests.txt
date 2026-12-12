@@ -1,4 +1,4 @@
-Run started:2026-12-12 08:31:48.452125+00:00
+Run started:2026-12-12 14:01:29.681611+00:00
 
 Test results:
 >> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
@@ -1304,6 +1304,26 @@ Test results:
 339	        assert (
 340	            correct_login == account.get_login()
 341	        ), "account login is not equal to passed throw constructor"
+342
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tests/ru/hse/client/TestServerlessAccountModuleData.py:360:8
+359
+360	        assert response.code == OperationResponse.INCORRECT_RESPONSE
+361	        assert response.body is server_response
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tests/ru/hse/client/TestServerlessAccountModuleData.py:361:8
+360	        assert response.code == OperationResponse.INCORRECT_RESPONSE
+361	        assert response.body is server_response
 
 --------------------------------------------------
 >> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'somePassword'
@@ -2016,19 +2036,19 @@ Test results:
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 1306
+	Total lines of code: 1323
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 176
+		Low: 178
 		Medium: 0
 		High: 0
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 0
 		Medium: 32
-		High: 144
+		High: 146
 Files skipped (0):

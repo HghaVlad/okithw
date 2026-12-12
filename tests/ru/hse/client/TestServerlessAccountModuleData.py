@@ -339,3 +339,23 @@ class TestServerlessAccountModuleData:
         assert (
             correct_login == account.get_login()
         ), "account login is not equal to passed throw constructor"
+
+    @pytest.mark.parametrize(
+        "method_name,arguments,code",
+        [
+            ("deposit", (1.0,), OperationResponse.NO_MONEY),
+            ("get_balance", (), OperationResponse.NO_MONEY),
+            ("deposit", (1.0,), OperationResponse.INCORRECT_SESSION),
+        ],
+    )
+    def test_unsupported_response(self, method_name, arguments, code):
+        server_response = OperationResponse(code, 3.0)
+        getattr(self.data_source, method_name).return_value = server_response
+        account = Account("user")
+        account.init_data_storage(self.data_source)
+        account.active_session = 1
+
+        response = getattr(account, method_name)(*arguments)
+
+        assert response.code == OperationResponse.INCORRECT_RESPONSE
+        assert response.body is server_response

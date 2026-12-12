@@ -41,11 +41,11 @@ python -m flake8 src --select=CCR001 --max-cognitive-complexity=7
 Код завершения до исправлений — `1`, четыре замечания `CCR001`. После рефакторинга
 та же команда на текущем `src` завершается с кодом `0`; вывод публикуется в разделе
 «3. Когнитивная сложность» CI-artifact `static-analysis-report`.
-Сложность `withdraw()`, `deposit()` и `get_balance()` стала равна 2, нового общего
-`return_response()` — 7, `from_string()` — 7. Восстановленные исходники не включены
-в итоговый проект: его `src` и `tests` сохранены без изменений.
+Сложность `withdraw()` стала равна 5, `deposit()` — 2, `get_balance()` — 3,
+общего `return_response()` — 4, `from_string()` — 7. Восстановленные исходники
+использованы только для получения лога «до» и не заменяют итоговую реализацию.
 
-- **`src/ru/hse/Account.py`, методы `withdraw()`, `deposit()` и `get_balance()`.** Заменил повторяющуюся обработку ответов вызовом общего метода `return_response()`. Для трёх типовых ошибочных ответов добавил словарь `error_responses`.
+- **`src/ru/hse/Account.py`, методы `withdraw()`, `deposit()` и `get_balance()`.** Заменил повторяющуюся обработку ответов вызовом общего метода `return_response()`. В словаре `error_responses` оставил общие ошибки `CONNECTION_ERROR` и `NOT_LOGGED`. Чтобы сохранить исходное поведение, `NO_MONEY` обрабатывается только в `withdraw()`, а `INCORRECT_SESSION` — только в `withdraw()` и `get_balance()`. В остальных операциях эти ответы оборачиваются в `INCORRECT_RESPONSE`. Параметризованный `test_unsupported_response` проверяет три таких случая: до исправления все три падали, после проходят.
 - **`src/ru/hse/OperationResponse.py`, метод `from_string()`.** Удалил недостижимый блок `elif False: return 42`.
 
 ## 4. Pyrefly
@@ -76,12 +76,17 @@ python -m flake8 src --select=CCR001 --max-cognitive-complexity=7
 
 ## 7. Дополнительная проверка тестов
 
-- **Vulture: 117 → 84 замечания.** В `TestServerlessAccountManagerAuth.py`, `TestServerlessClientIntegrationAuth.py` и `TestServerlessClientIntegrationData.py` убрал неиспользуемые переменные `encoded_password` и `encodedIncorrect`. В первом файле также удалил `manager = None`. В `TestServerlessClientIntegrationAuth.py`, в тесте `test_client_logout_not_logged_local()`, убрал присваивание `activeSession` и ставшие лишними `session_id` и `correct_password`. В двух интеграционных файлах убрал импорт `AccountManager`, который использовался только для этих вычислений.
+- **Vulture: 117 → 85 замечаний.** В `TestServerlessAccountManagerAuth.py`, `TestServerlessClientIntegrationAuth.py` и `TestServerlessClientIntegrationData.py` убрал неиспользуемые переменные `encoded_password` и `encodedIncorrect`. В первом файле также удалил `manager = None`. В `TestServerlessClientIntegrationAuth.py`, в тесте `test_client_logout_not_logged_local()`, убрал присваивание `activeSession` и ставшие лишними `session_id` и `correct_password`. В двух интеграционных файлах убрал импорт `AccountManager`, который использовался только для этих вычислений.
 - **Почему оставил замечания Vulture.** `return_value` и `side_effect` используются библиотекой моков для возврата заданных ответов. Фикстуру `server_for_tests` в `TestServerClientSystem.py` автоматически вызывает pytest через `autouse=True`.
-- **Bandit: 181 → 176 замечаний.** В `TestServerClientSystem.py`, в фикстуре `server_for_tests`, заменил короткую команду Java на абсолютный путь и перенёс остановку процесса в `finally` с явной обработкой таймаута. В двух системных тестах заменил `randint()` на суффикс UUID, чтобы реже повторялись имена учётных записей.
+- **Bandit: 181 → 178 замечаний.** В `TestServerClientSystem.py`, в фикстуре `server_for_tests`, заменил короткую команду Java на абсолютный путь и перенёс остановку процесса в `finally` с явной обработкой таймаута. В двух системных тестах заменил `randint()` на суффикс UUID, чтобы реже повторялись имена учётных записей.
 - **Почему оставил замечания Bandit.** `B101` относится к проверкам `assert`, `B105` — к вымышленным паролям, а `B404` и `B603` — к запуску комплектного Java-сервера в `TestServerClientSystem.py`. Для запуска передаю список аргументов в `Popen` без оболочки.
 
-После правок все шесть локальных проверок завершились успешно.
+Новый `test_unsupported_response` добавляет одну настройку `return_value` и два
+`assert`: это ещё одно ложное срабатывание Vulture и два `B101` Bandit, учтённые
+в итоговых числах и сохранённых логах.
+
+После правок все шесть локальных проверок завершились успешно; полный pytest
+с Java-сервером показал `74 passed`.
 
 ### Автоматизация дополнительного анализа
 

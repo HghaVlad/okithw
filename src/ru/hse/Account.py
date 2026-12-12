@@ -5,7 +5,6 @@ from ru.hse.OperationResponse import OperationResponse
 
 error_responses = {
     OperationResponse.CONNECTION_ERROR: OperationResponse.CONNECTION_ERROR_RESPONSE,
-    OperationResponse.INCORRECT_SESSION: OperationResponse.INCORRECT_SESSION_RESPONSE,
     OperationResponse.NOT_LOGGED: OperationResponse.NOT_LOGGED_RESPONSE,
 }
 
@@ -30,6 +29,13 @@ class Account:
 
         response = self.storage.withdraw(self.login, self.active_session, amount)
 
+        if response.code == OperationResponse.INCORRECT_SESSION:
+            return OperationResponse.INCORRECT_SESSION_RESPONSE
+        if response.code == OperationResponse.NO_MONEY and isinstance(
+            response.body, float
+        ):
+            return OperationResponse(OperationResponse.NO_MONEY, response.body)
+
         return self.return_response(response)
 
     def deposit(self, amount):
@@ -50,6 +56,9 @@ class Account:
 
         response = self.storage.get_balance(self.login, self.active_session)
 
+        if response.code == OperationResponse.INCORRECT_SESSION:
+            return OperationResponse(OperationResponse.INCORRECT_SESSION)
+
         return self.return_response(response)
 
     def init_data_storage(self, accounts_data):
@@ -59,13 +68,13 @@ class Account:
     def return_response(response: OperationResponse) -> OperationResponse:
         if response.code in error_responses:
             return error_responses[response.code]
-        elif response.code == OperationResponse.NO_MONEY:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.NO_MONEY, response.body)
-        elif response.code == OperationResponse.UNDEFINED_ERROR:
+
+        if response.code == OperationResponse.UNDEFINED_ERROR:
             return response
-        elif response.code == OperationResponse.SUCCEED:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.SUCCEED, response.body)
+
+        if response.code == OperationResponse.SUCCEED and isinstance(
+            response.body, float
+        ):
+            return OperationResponse(OperationResponse.SUCCEED, response.body)
 
         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)

@@ -19,6 +19,7 @@ tests/ru/hse/client/TestServerlessAccountModuleData.py:176: unused attribute 're
 tests/ru/hse/client/TestServerlessAccountModuleData.py:218: unused attribute 'return_value' (60% confidence)
 tests/ru/hse/client/TestServerlessAccountModuleData.py:267: unused attribute 'return_value' (60% confidence)
 tests/ru/hse/client/TestServerlessAccountModuleData.py:310: unused attribute 'return_value' (60% confidence)
+tests/ru/hse/client/TestServerlessAccountModuleData.py:353: unused attribute 'return_value' (60% confidence)
 tests/ru/hse/client/TestServerlessClientIntegrationAuth.py:24: unused attribute 'return_value' (60% confidence)
 tests/ru/hse/client/TestServerlessClientIntegrationAuth.py:55: unused attribute 'return_value' (60% confidence)
 tests/ru/hse/client/TestServerlessClientIntegrationAuth.py:80: unused attribute 'return_value' (60% confidence)
